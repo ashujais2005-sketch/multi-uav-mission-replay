@@ -1,26 +1,40 @@
 # Multi-UAV Mission Replay
 
-[Open the interactive replay](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#mission) · [Explore the study and planner comparisons](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#research)
+**[Run the interactive simulation](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#mission)** · [Compare planners](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#research) · [Check the results](#verify-the-results)
 
-How much of a search area can a drone team cover while staying connected to its base? This browser replay shows the **Connectivity-Aware Predictive Trajectory Planner (CAPT)** on a 20 × 20 grid. It uses regenerated simulation paths from the study *Connectivity-Aware Predictive Trajectory Planner for Multi-UAV Coverage*.
+How much ground can four drones survey while keeping a radio link to base? This replay shows how the **Connectivity-Aware Predictive Trajectory Planner (CAPT)** handles that trade-off. In 20 baseline runs, the team covered **85.67%** of the free cells and maintained **99.88%** mean connectivity.
 
-## Run it locally
+[![Animated baseline map showing UAV 3 losing contact at step 15 and reconnecting at step 18](docs/mission-preview.gif)](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#mission)
 
-Download the repository, extract it and open [index.html](index.html) in a modern browser. The file includes the HTML, CSS, JavaScript and trajectories. It works offline without a server or package installation.
+*The first 24 moves of baseline seed 101. UAV 3 loses contact at step 15 and reconnects at step 18. The animation counts cells for this one map. The dashboard also shows averages across 20 runs.*
 
-1. Choose a scenario and map seed, then press **Start**. Drag the timeline to inspect any of the 150 moves.
-2. Try **UAV failure at step 75**. Use **Dropout** and **Recovery** to compare steps 75 and 76. UAV 4 stays offline while the three remaining UAVs continue.
-3. Select **Finish** to see the final means. Change the seed to compare maps for the same experiment.
+## Try it
 
-## Read the map
+Open the [live replay](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site/#mission) or download the repository, extract it and open [index.html](index.html) in a browser. All trajectories, styles and JavaScript are included. The demo works offline.
 
-In the baseline, four UAVs start near separate corners. The white square at (10, 10) is the fixed base. Green UAVs can reach it directly or through another UAV. Orange marks an isolated UAV. A shortcut may display a different seed when the selected run has no link loss.
+| Choose | What to watch |
+| --- | --- |
+| Baseline · seed 101 | Press **Start**, then **Dropout** and **Recovery** to inspect the temporary loss of contact. |
+| UAV failure at step 75 | Compare steps 75 and 76. UAV 4 stays offline. The other three continue the mission. |
+| Communication range 8 | Watch drones relay signals through teammates when the base is out of range. |
+| Communication range 16 | All 20 runs retain connectivity. There is no dropout to jump to. |
 
-The grid shows **one run**. The four metrics average **20 runs** per scenario, using seeds 100–119. Coverage counts free cells sensed at least once. Connectivity measures the fraction of active UAVs that can reach the base, averaged over the states so far. Travel sums the team's distance in grid units. A loss event occurs when fewer UAVs can reach the base than at the preceding step.
+Select **Finish** to jump to move 150. If the current map has no suitable link loss, an event button can show another seed. The seed number appears on the button.
+
+## How the replay works
+
+The four baseline UAVs start near separate corners of a 20 × 20 grid. The white square at (10, 10) is the base. Each drone senses its own cell and the eight surrounding cells. Green drones have a direct or relayed radio path to base. Orange marks an isolated drone.
+
+- **Coverage** counts distinct free cells sensed at least once.
+- **Connectivity** is the fraction of active drones that can reach base, averaged from the initial state through the current step.
+- **Travel** sums the distance moved by all drones in grid units, including distance travelled before a failure.
+- **Loss events** count steps when fewer drones can reach base than at the preceding step.
+
+The map shows one seed. The four dashboard metrics average seeds 100–119. The paths were regenerated from the CAPT simulation model. The browser calculates the metrics from these paths.
 
 ## Study results
 
-The baseline uses four UAVs, 25 obstacles and a communication range of 12 grid units. Each other row changes one setting. These are the final means reported in Table 6.
+These are the Table 6 means from *Connectivity-Aware Predictive Trajectory Planner for Multi-UAV Coverage*, a study I co-authored. The baseline uses four UAVs, 25 obstacles and a radio range of 12 grid units. Each experiment changes one setting.
 
 | Scenario | Coverage | Connectivity | Travel | Loss events |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,6 +48,18 @@ The baseline uses four UAVs, 25 obstacles and a communication range of 12 grid u
 | 5 UAVs | 86.80% | 99.93% | 241.09 | 0.25 |
 | 8 UAVs | 91.72% | 99.93% | 215.96 | 0.35 |
 
-The **6 UAVs** option is an additional simulation outside Table 6. The replay computes metrics from the embedded paths. It does not run the Python planner or use flight telemetry.
+The dropdown also includes a **six-UAV simulation**. It is separate from the nine experiments in Table 6.
 
-[Ashutosh Jaiswal](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site) · Robotics and Automation
+## Verify the results
+
+From the extracted folder, run the following command with Python 3.8 or later. No extra packages are needed.
+
+```bash
+python3 verify_replay.py
+```
+
+[The verifier](verify_replay.py) reads the embedded trajectories and recomputes all four metrics independently of the browser. It checks 200 runs and 30,200 grid states for invalid moves, collisions and changes in fleet size. It compares the nine study cases with the embedded Table 6 values to two decimal places. A mismatch returns a nonzero exit code.
+
+---
+
+[Ashutosh Jaiswal](https://ashutosh-jaiswal-robotics.roanforum10.chatgpt.site) · [LinkedIn](https://www.linkedin.com/in/ashutosh-jaiswal-437551317/)
